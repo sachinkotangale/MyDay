@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Day">
+<title>My Day — Personal Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: #2a2f3d;
+    --accent: #c8a96e;
+    --accent2: #7eb8a4;
+    --accent3: #e07c6a;
+    --text: #e8e4dc;
+    --text2: #8a8fa0;
+    --text3: #5a5f70;
+    --success: #7eb8a4;
+    --warning: #c8a96e;
+    --danger: #e07c6a;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SPLASH / AUTH ─────────────────────────────────── */
+  #splash {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    text-align: center;
+    background: radial-gradient(ellipse at 30% 20%, #1a2035 0%, #0d0f14 60%);
+  }
+
+  #splash .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 3.5rem;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  #splash .tagline {
+    color: var(--text2);
+    font-size: 0.95rem;
+    margin-bottom: 3rem;
+    letter-spacing: 0.05em;
+  }
+
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 420px;
+    text-align: left;
+  }
+
+  .setup-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .setup-card p {
+    color: var(--text2);
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .input-group {
+    margin-bottom: 1rem;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+  }
+
+  .input-group input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: var(--accent);
+  }
+
+  .help-link {
+    color: var(--accent);
+    font-size: 0.8rem;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 0.3rem;
+  }
+
+  /* ── BUTTONS ───────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0d0f14;
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+
+  .btn-primary:hover { filter: brightness(1.1); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger {
+    background: transparent;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+  }
+
+  /* ── MAIN APP ──────────────────────────────────────── */
+  #app { display: none; }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,20,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .app-header .brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--accent);
+  }
+
+  .header-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+  /* ── TABS ──────────────────────────────────────────── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 0.9rem 0.5rem;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-icon { font-size: 1rem; display: block; margin-bottom: 2px; }
+
+  /* ── PANELS ────────────────────────────────────────── */
+  .panel { display: none; padding: 1.5rem; max-width: 680px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── TODAY ─────────────────────────────────────────── */
+  .date-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .date-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .date-header .date-sub {
+    color: var(--text2);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+  }
+
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border-radius: 100px;
+    height: 6px;
+    margin: 1rem 0 1.5rem;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text2);
+    margin-top: -1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Activity item */
+  .activity-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .activity-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .activity-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+  }
+
+  .activity-item.done {
+    opacity: 0.6;
+    background: var(--surface2);
+  }
+
+  .activity-item.done::before { transform: scaleY(1); background: var(--success); }
+  .activity-item.missed::before { transform: scaleY(1); background: var(--danger); }
+
+  .check-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 0.8rem;
+  }
+
+  .activity-item.done .check-circle {
+    background: var(--success);
+    border-color: var(--success);
+    color: #0d0f14;
+  }
+
+  .activity-item.missed .check-circle {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #0d0f14;
+  }
+
+  .activity-info { flex: 1; min-width: 0; }
+
+  .activity-name {
+    font-weight: 500;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .activity-item.done .activity-name { text-decoration: line-through; color: var(--text2); }
+
+  .activity-time {
+    font-size: 0.75rem;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+
+  .activity-badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+
+  .badge-personal { background: rgba(126,184,164,0.15); color: var(--accent2); }
+  .badge-health { background: rgba(200,169,110,0.15); color: var(--accent); }
+  .badge-official { background: rgba(224,124,106,0.15); color: var(--accent3); }
+  .badge-family { background: rgba(140,120,200,0.15); color: #a08cc8; }
+
+  .section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin: 1.5rem 0 0.6rem;
+  }
+
+  /* ── ADD ACTIVITY ──────────────────────────────────── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .form-grid .full { grid-column: 1 / -1; }
+
+  select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5f70' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  .days-selector {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .day-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .day-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d0f14;
+  }
+
+  /* ── SUMMARY ───────────────────────────────────────── */
+  .summary-toggle {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .summary-toggle .btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .summary-toggle .btn.active-view {
+    background: var(--accent);
+    color: #0d0f14;
+    border-color: var(--accent);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+  }
+
+  .stat-card .stat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.75rem;
+    color: var(--text2);
+    margin-top: 0.25rem;
+  }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .bar-label { width: 100px; color: var(--text2); flex-shrink: 0; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.8s ease;
+  }
+
+  .bar-pct { width: 36px; text-align: right; color: var(--text3); font-size: 0.75rem; }
+
+  /* ── NIGHT REMINDER ────────────────────────────────── */
+  .reminder-banner {
+    background: linear-gradient(135deg, rgba(200,169,110,0.12), rgba(126,184,164,0.08));
+    border: 1px solid rgba(200,169,110,0.3);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+
+  .reminder-banner h3 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  .reminder-banner p {
+    font-size: 0.82rem;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  /* ── TOAST ─────────────────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.85rem;
+    color: var(--text);
+    transition: transform 0.3s ease;
+    z-index: 999;
+    white-space: nowrap;
+    box-shadow: var(--shadow);
+  }
+
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── STATUS CHIP ───────────────────────────────────── */
+  #sync-status {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 100px;
+    background: var(--surface2);
+    color: var(--text3);
+    border: 1px solid var(--border);
+  }
+
+  #sync-status.synced { color: var(--success); border-color: rgba(126,184,164,0.3); }
+  #sync-status.syncing { color: var(--warning); border-color: rgba(200,169,110,0.3); }
+  #sync-status.error { color: var(--danger); border-color: rgba(224,124,106,0.3); }
+
+  /* ── MODAL ─────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 500;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 1.25rem;
+  }
+
+  /* ── MANAGE LIST ───────────────────────────────────── */
+  .manage-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .manage-item-info .name { font-size: 0.9rem; font-weight: 500; }
+  .manage-item-info .meta { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+
+  @media (min-width: 600px) {
+    .panel { padding: 2rem; }
+    .app-header { padding: 1rem 2rem; }
+    .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SPLASH / SETUP ═══════════════ -->
+<div id="splash">
+  <div class="logo">My Day</div>
+  <div class="tagline">Your personal rhythm, tracked.</div>
+
+  <div class="setup-card">
+    <h2>Connect Google Calendar</h2>
+    <p>Enter your Google API credentials to sync activities. Your data stays in your own Google Calendar — never stored elsewhere.</p>
+
+    <div class="input-group">
+      <label>Google Client ID</label>
+      <input type="text" id="client-id-input" placeholder="xxxx.apps.googleusercontent.com">
+    </div>
+
+    <div class="input-group">
+      <label>Google API Key</label>
+      <input type="text" id="api-key-input" placeholder="AIza...">
+      <a class="help-link" href="#" onclick="showSetupGuide()">📖 How to get these credentials →</a>
+    </div>
+
+    <button class="btn btn-primary" onclick="initGoogleAuth()">
+      <span>🔐</span> Connect & Continue
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ SETUP GUIDE MODAL ═══════════════ -->
+<div class="modal-overlay" id="guide-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 style="font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:1rem">Getting Your Free Credentials</h3>
+    <div style="font-size:0.85rem;line-height:1.8;color:var(--text2)">
+      <p style="margin-bottom:0.5rem"><strong style="color:var(--accent)">Step 1.</strong> Go to <strong>console.cloud.google.com</strong> and sign in with your Google account.</p>
+      <p style="margin-bottom:0.5rem"><strong style="color:var(--accent)">Step 2.</strong> Create a new project — name it anything (e.g. "MyDay").</p>
+      <p style="margin-bottom:0.5rem"><strong style="color:var(--accent)">Step 3.</strong> Go to <strong>APIs & Services → Library</strong>. Search "Google Calendar API" and click Enable.</p>
+      <p style="margin-bottom:0.5rem"><strong style="color:var(--accent)">Step 4.</strong> Go to <strong>APIs & Services → Credentials</strong>. Click "Create Credentials" → <strong>API Key</strong>. Copy it.</p>
+      <p style="margin-bottom:0.5rem"><strong style="color:var(--accent)">Step 5.</strong> Click "Create Credentials" again → <strong>OAuth client ID</strong> → Web application. Add your GitHub Pages URL as an Authorized JavaScript origin (e.g. https://yourusername.github.io). Copy the Client ID.</p>
+      <p style="margin-bottom:0.5rem"><strong style="color:var(--accent)">Step 6.</strong> Go to <strong>OAuth consent screen</strong>. Set it to "External", fill in app name, add your email as test user. Save.</p>
+      <p style="color:var(--success);margin-top:1rem">✓ Both credentials are completely free. No billing required for personal use.</p>
+    </div>
+    <button class="btn btn-outline" style="width:100%;margin-top:1rem;justify-content:center" onclick="closeModal('guide-modal')">Got it</button>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="app">
+  <header class="app-header">
+    <div class="brand">My Day</div>
+    <div class="header-actions">
+      <span id="sync-status">●&nbsp;offline</span>
+      <button class="btn btn-outline btn-sm" onclick="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="tab active" onclick="switchTab('today')">
+      <span class="tab-icon">☀️</span>Today
+    </div>
+    <div class="tab" onclick="switchTab('add')">
+      <span class="tab-icon">＋</span>Add
+    </div>
+    <div class="tab" onclick="switchTab('summary')">
+      <span class="tab-icon">📊</span>Summary
+    </div>
+    <div class="tab" onclick="switchTab('manage')">
+      <span class="tab-icon">⚙️</span>Manage
+    </div>
+  </nav>
+
+  <!-- TODAY PANEL -->
+  <div class="panel active" id="panel-today">
+    <div class="reminder-banner" id="night-banner">
+      <h3>🌙 Evening Check-in</h3>
+      <p id="night-banner-text">Don't forget: Supplements at 9:15 PM and Reading at 9:30 PM!</p>
+    </div>
+
+    <div class="date-header">
+      <h1 id="today-heading">Good morning</h1>
+      <div class="date-sub" id="today-date"></div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label">
+      <span id="progress-done">0 done</span>
+      <span id="progress-pct">0%</span>
+    </div>
+
+    <div class="activity-list" id="today-list"></div>
+  </div>
+
+  <!-- ADD PANEL -->
+  <div class="panel" id="panel-add">
+    <div class="form-card">
+      <h3>Add New Activity</h3>
+      <div class="form-grid">
+        <div class="input-group full">
+          <label>Activity Name</label>
+          <input type="text" id="new-name" placeholder="e.g. Evening Walk">
+        </div>
+        <div class="input-group">
+          <label>Start Time</label>
+          <input type="time" id="new-start">
+        </div>
+        <div class="input-group">
+          <label>End Time</label>
+          <input type="time" id="new-end">
+        </div>
+        <div class="input-group">
+          <label>Category</label>
+          <select id="new-category">
+            <option value="health">Health</option>
+            <option value="personal">Personal</option>
+            <option value="family">Family</option>
+            <option value="official">Official</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Frequency</label>
+          <select id="new-freq" onchange="toggleDays()">
+            <option value="daily">Daily</option>
+            <option value="weekly">Specific Days</option>
+            <option value="once">One-time (Today)</option>
+          </select>
+        </div>
+        <div class="input-group full" id="days-group" style="display:none">
+          <label>Days of Week</label>
+          <div class="days-selector">
+            <button class="day-btn" data-day="MO" onclick="toggleDay(this)">M</button>
+            <button class="day-btn" data-day="TU" onclick="toggleDay(this)">T</button>
+            <button class="day-btn" data-day="WE" onclick="toggleDay(this)">W</button>
+            <button class="day-btn" data-day="TH" onclick="toggleDay(this)">T</button>
+            <button class="day-btn" data-day="FR" onclick="toggleDay(this)">F</button>
+            <button class="day-btn" data-day="SA" onclick="toggleDay(this)">S</button>
+            <button class="day-btn" data-day="SU" onclick="toggleDay(this)">S</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addActivity()" style="margin-top:0.75rem">
+        ＋ Add to Calendar
+      </button>
+    </div>
+  </div>
+
+  <!-- SUMMARY PANEL -->
+  <div class="panel" id="panel-summary">
+    <div class="summary-toggle">
+      <button class="btn btn-outline active-view" onclick="setSummaryView('week',this)">This Week</button>
+      <button class="btn btn-outline" onclick="setSummaryView('month',this)">This Month</button>
+      <button class="btn btn-outline" onclick="setSummaryView('night',this)">Tonight</button>
+    </div>
+    <div id="summary-content"></div>
+  </div>
+
+  <!-- MANAGE PANEL -->
+  <div class="panel" id="panel-manage">
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:1rem">All recurring activities. Tap to remove.</p>
+    <div id="manage-list"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Google APIs -->
+<script src="https://apis.google.com/js/api.js"></script>
+<script src="https://accounts.google.com/gsi/client"></script>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CONFIG & STATE
+// ═══════════════════════════════════════════════════
+const SCOPES = 'https://www.googleapis.com/auth/calendar';
+const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest';
+
+let tokenClient = null;
+let gapiInited = false;
+let gisInited = false;
+let accessToken = null;
+
+// Local completion tracking (keyed by date+activityId)
+let completions = JSON.parse(localStorage.getItem('completions') || '{}');
+
+// Activities config (default schedule)
+const DEFAULT_ACTIVITIES = [
+  { id:'sleep',       name:'Sleep',                  start:'23:00', end:'06:00', freq:'daily',   days:[], cat:'health' },
+  { id:'meditation',  name:'Meditation',             start:'06:00', end:'07:00', freq:'daily',   days:[], cat:'personal' },
+  { id:'watering',    name:'Water Garden',           start:'07:00', end:'08:00', freq:'weekly',  days:['MO','WE','FR'], cat:'personal' },
+  { id:'calisthenics',name:'Calisthenics Class',     start:'08:00', end:'10:00', freq:'weekly',  days:['MO','TU','FR'], cat:'health' },
+  { id:'gym',         name:'Gym',                    start:'08:00', end:'10:00', freq:'weekly',  days:['TH','SA','SU'], cat:'health' },
+  { id:'walk',        name:'Walk',                   start:'08:00', end:'10:00', freq:'weekly',  days:['WE'], cat:'health' },
+  { id:'protein_am',  name:'Protein & Supplements',  start:'10:00', end:'10:15', freq:'daily',   days:[], cat:'health' },
+  { id:'lunch',       name:'Lunch',                  start:'13:30', end:'14:00', freq:'daily',   days:[], cat:'health' },
+  { id:'nuts',        name:'Eat Nuts',                start:'16:30', end:'17:00', freq:'daily',   days:[], cat:'health' },
+  { id:'supplements', name:'Supplements',            start:'21:15', end:'21:30', freq:'daily',   days:[], cat:'health' },
+  { id:'music',       name:'Play Music',             start:'21:30', end:'22:00', freq:'daily',   days:[], cat:'personal' },
+  { id:'read',        name:'Reading',                start:'21:30', end:'22:00', freq:'daily',   days:[], cat:'personal' },
+  { id:'review',      name:'Review Day',             start:'22:00', end:'22:30', freq:'daily',   days:[], cat:'personal' },
+];
+
+let activities = JSON.parse(localStorage.getItem('activities') || 'null') || DEFAULT_ACTIVITIES;
+
+// ═══════════════════════════════════════════════════
+//  GOOGLE AUTH
+// ═══════════════════════════════════════════════════
+function gapiLoaded() {
+  gapi.load('client', initGapiClient);
+}
+
+async function initGapiClient() {
+  const apiKey = localStorage.getItem('gApiKey');
+  if (!apiKey) return;
+  await gapi.client.init({ apiKey, discoveryDocs: [DISCOVERY_DOC] });
+  gapiInited = true;
+  maybeEnableButtons();
+}
+
+function gisLoaded() {
+  const clientId = localStorage.getItem('gClientId');
+  if (!clientId) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: SCOPES,
+    callback: handleTokenResponse,
+  });
+  gisInited = true;
+  maybeEnableButtons();
+}
+
+function handleTokenResponse(resp) {
+  if (resp.error) { toast('Auth error: ' + resp.error); return; }
+  accessToken = resp.access_token;
+  localStorage.setItem('gAccessToken', accessToken);
+  setSyncStatus('synced', '● synced');
+  showApp();
+}
+
+function maybeEnableButtons() {
+  if (gapiInited && gisInited) {
+    const saved = localStorage.getItem('gAccessToken');
+    if (saved) { accessToken = saved; showApp(); }
+  }
+}
+
+function initGoogleAuth() {
+  const clientId = document.getElementById('client-id-input').value.trim();
+  const apiKey   = document.getElementById('api-key-input').value.trim();
+  if (!clientId || !apiKey) { toast('Please enter both Client ID and API Key'); return; }
+  localStorage.setItem('gClientId', clientId);
+  localStorage.setItem('gApiKey', apiKey);
+
+  // Load scripts if not already
+  if (!window.gapi) {
+    const s = document.createElement('script');
+    s.src = 'https://apis.google.com/js/api.js';
+    s.onload = gapiLoaded;
+    document.head.appendChild(s);
+    const s2 = document.createElement('script');
+    s2.src = 'https://accounts.google.com/gsi/client';
+    s2.onload = () => { gisLoaded(); setTimeout(requestToken, 1500); };
+    document.head.appendChild(s2);
+  } else {
+    gapiLoaded();
+    gisLoaded();
+    setTimeout(requestToken, 800);
+  }
+}
+
+function requestToken() {
+  if (!tokenClient) { toast('Still loading Google libraries, please wait...'); return; }
+  tokenClient.requestAccessToken({ prompt: 'consent' });
+}
+
+function signOut() {
+  if (accessToken) {
+    google.accounts.oauth2.revoke(accessToken);
+    accessToken = null;
+  }
+  localStorage.removeItem('gAccessToken');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('splash').style.display = 'flex';
+}
+
+// ═══════════════════════════════════════════════════
+//  APP INIT
+// ═══════════════════════════════════════════════════
+function showApp() {
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  setSyncStatus('synced', '● synced');
+  renderToday();
+  renderSummary('week');
+  renderManage();
+  checkNightReminder();
+}
+
+function setSyncStatus(cls, text) {
+  const el = document.getElementById('sync-status');
+  el.className = cls;
+  el.textContent = text;
+}
+
+// ═══════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'summary') renderSummary(currentSummaryView);
+  if (name === 'manage') renderManage();
+}
+
+// ═══════════════════════════════════════════════════
+//  DATE HELPERS
+// ═══════════════════════════════════════════════════
+function today() {
+  return new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+}
+
+function dayAbbrev(date) {
+  return ['SU','MO','TU','WE','TH','FR','SA'][new Date(date + 'T12:00:00').getDay()];
+}
+
+function todayActivities() {
+  const d = today();
+  const dow = dayAbbrev(d);
+  return activities.filter(a => {
+    if (a.freq === 'daily') return true;
+    if (a.freq === 'once') return a.date === d;
+    if (a.freq === 'weekly') return a.days.includes(dow);
+    return false;
+  }).sort((a, b) => a.start.localeCompare(b.start));
+}
+
+// ═══════════════════════════════════════════════════
+//  TODAY RENDER
+// ═══════════════════════════════════════════════════
+function renderToday() {
+  const now = new Date();
+  const h = now.getHours();
+  const greeting = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('today-heading').textContent = greeting;
+  document.getElementById('today-date').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+  const list = document.getElementById('today-list');
+  list.innerHTML = '';
+  const acts = todayActivities();
+  const d = today();
+
+  let done = 0;
+  acts.forEach(a => {
+    const key = d + '_' + a.id;
+    const status = completions[key] || 'pending';
+    if (status === 'done') done++;
+  });
+
+  const pct = acts.length ? Math.round(done / acts.length * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-done').textContent = `${done}/${acts.length} done`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+
+  // Group by time-of-day
+  const morning = acts.filter(a => a.start < '12:00');
+  const afternoon = acts.filter(a => a.start >= '12:00' && a.start < '17:00');
+  const evening = acts.filter(a => a.start >= '17:00');
+
+  if (morning.length) {
+    list.insertAdjacentHTML('beforeend', '<div class="section-title">Morning</div>');
+    morning.forEach(a => list.appendChild(makeActivityEl(a, d)));
+  }
+  if (afternoon.length) {
+    list.insertAdjacentHTML('beforeend', '<div class="section-title">Afternoon</div>');
+    afternoon.forEach(a => list.appendChild(makeActivityEl(a, d)));
+  }
+  if (evening.length) {
+    list.insertAdjacentHTML('beforeend', '<div class="section-title">Evening</div>');
+    evening.forEach(a => list.appendChild(makeActivityEl(a, d)));
+  }
+}
+
+function makeActivityEl(a, d) {
+  const key = d + '_' + a.id;
+  const status = completions[key] || 'pending';
+  const div = document.createElement('div');
+  div.className = 'activity-item' + (status === 'done' ? ' done' : status === 'missed' ? ' missed' : '');
+  div.onclick = () => cycleStatus(a.id, d);
+
+  const icon = status === 'done' ? '✓' : status === 'missed' ? '✗' : '';
+  const catBadge = `<span class="activity-badge badge-${a.cat}">${a.cat}</span>`;
+
+  div.innerHTML = `
+    <div class="check-circle">${icon}</div>
+    <div class="activity-info">
+      <div class="activity-name">${a.name}</div>
+      <div class="activity-time">${formatTime(a.start)} – ${formatTime(a.end)}</div>
+    </div>
+    ${catBadge}
+  `;
+  return div;
+}
+
+function cycleStatus(id, d) {
+  const key = d + '_' + id;
+  const cur = completions[key] || 'pending';
+  completions[key] = cur === 'pending' ? 'done' : cur === 'done' ? 'missed' : 'pending';
+  localStorage.setItem('completions', JSON.stringify(completions));
+  renderToday();
+  if (completions[key] === 'done') {
+    const a = activities.find(x => x.id === id);
+    if (a) createCalendarEvent(a, d, '✓ Done');
+  }
+}
+
+function formatTime(t) {
+  const [hh, mm] = t.split(':');
+  const h = parseInt(hh);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${h12}:${mm} ${ampm}`;
+}
+
+// ═══════════════════════════════════════════════════
+//  GOOGLE CALENDAR SYNC
+// ═══════════════════════════════════════════════════
+async function createCalendarEvent(activity, dateStr, prefix = '') {
+  if (!accessToken) return;
+  try {
+    setSyncStatus('syncing', '● syncing…');
+    const [sy, sm, sd] = dateStr.split('-');
+    const startDt = `${dateStr}T${activity.start}:00`;
+    const endStr = activity.end < activity.start
+      ? `${parseInt(sy)}-${sm}-${String(parseInt(sd)+1).padStart(2,'0')}T${activity.end}:00`
+      : `${dateStr}T${activity.end}:00`;
+
+    const event = {
+      summary: `${prefix} ${activity.name}`.trim(),
+      start: { dateTime: startDt, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      end:   { dateTime: endStr,  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      reminders: {
+        useDefault: false,
+        overrides: [{ method: 'popup', minutes: 10 }]
+      }
+    };
+
+    await gapi.client.calendar.events.insert({ calendarId: 'primary', resource: event });
+    setSyncStatus('synced', '● synced');
+    toast('✓ Synced to Google Calendar');
+  } catch (e) {
+    setSyncStatus('error', '● error');
+    toast('Sync failed – check credentials');
+    console.error(e);
+  }
+}
+
+async function syncAllToCalendar(days = 7) {
+  if (!accessToken) { toast('Not connected to Google Calendar'); return; }
+  setSyncStatus('syncing', '● syncing…');
+  toast('Syncing next 7 days…');
+  const today_dt = new Date();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(today_dt);
+    d.setDate(d.getDate() + i);
+    const dateStr = d.toISOString().split('T')[0];
+    const dow = dayAbbrev(dateStr);
+    const toSync = activities.filter(a => {
+      if (a.freq === 'daily') return true;
+      if (a.freq === 'weekly') return a.days.includes(dow);
+      return false;
+    });
+    for (const a of toSync) {
+      await createCalendarEvent(a, dateStr);
+      await new Promise(r => setTimeout(r, 100)); // rate limit
+    }
+  }
+  setSyncStatus('synced', '● synced');
+  toast('✓ All activities synced!');
+}
+
+// ═══════════════════════════════════════════════════
+//  ADD ACTIVITY
+// ═══════════════════════════════════════════════════
+function toggleDays() {
+  const freq = document.getElementById('new-freq').value;
+  document.getElementById('days-group').style.display = freq === 'weekly' ? 'block' : 'none';
+}
+
+function toggleDay(btn) {
+  btn.classList.toggle('selected');
+}
+
+function addActivity() {
+  const name  = document.getElementById('new-name').value.trim();
+  const start = document.getElementById('new-start').value;
+  const end   = document.getElementById('new-end').value;
+  const cat   = document.getElementById('new-category').value;
+  const freq  = document.getElementById('new-freq').value;
+
+  if (!name || !start || !end) { toast('Please fill in name, start and end time'); return; }
+
+  const selectedDays = [...document.querySelectorAll('.day-btn.selected')].map(b => b.dataset.day);
+  if (freq === 'weekly' && selectedDays.length === 0) { toast('Select at least one day'); return; }
+
+  const id = name.toLowerCase().replace(/\s+/g,'_') + '_' + Date.now();
+  const a = { id, name, start, end, freq, days: selectedDays, cat,
+              date: freq === 'once' ? today() : null };
+
+  activities.push(a);
+  localStorage.setItem('activities', JSON.stringify(activities));
+
+  // Create in calendar
+  if (freq === 'once') {
+    createCalendarEvent(a, today());
+  } else {
+    createCalendarEvent(a, today());
+  }
+
+  toast(`✓ "${name}" added`);
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-start').value = '';
+  document.getElementById('new-end').value = '';
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+  renderToday();
+  renderManage();
+}
+
+// ═══════════════════════════════════════════════════
+//  SUMMARY
+// ═══════════════════════════════════════════════════
+let currentSummaryView = 'week';
+
+function setSummaryView(view, btn) {
+  currentSummaryView = view;
+  document.querySelectorAll('.summary-toggle .btn').forEach(b => b.classList.remove('active-view'));
+  btn.classList.add('active-view');
+  renderSummary(view);
+}
+
+function renderSummary(view) {
+  const el = document.getElementById('summary-content');
+
+  if (view === 'night') {
+    renderNightSummary(el);
+    return;
+  }
+
+  const now = new Date();
+  let dates = [];
+
+  if (view === 'week') {
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now); d.setDate(d.getDate() - i);
+      dates.push(d.toISOString().split('T')[0]);
+    }
+  } else {
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+    for (let i = 1; i <= now.getDate(); i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), i);
+      dates.push(d.toISOString().split('T')[0]);
+    }
+  }
+
+  // Overall stats
+  let totalScheduled = 0, totalDone = 0;
+  const actStats = {};
+  activities.forEach(a => actStats[a.id] = { name: a.name, scheduled: 0, done: 0 });
+
+  dates.forEach(d => {
+    const dow = dayAbbrev(d);
+    activities.forEach(a => {
+      const scheduled = a.freq === 'daily' ||
+        (a.freq === 'weekly' && a.days.includes(dow)) ||
+        (a.freq === 'once' && a.date === d);
+      if (scheduled) {
+        totalScheduled++;
+        if (actStats[a.id]) actStats[a.id].scheduled++;
+        const key = d + '_' + a.id;
+        if (completions[key] === 'done') {
+          totalDone++;
+          if (actStats[a.id]) actStats[a.id].done++;
+        }
+      }
+    });
+  });
+
+  const pct = totalScheduled ? Math.round(totalDone / totalScheduled * 100) : 0;
+  const label = view === 'week' ? 'This Week' : 'This Month';
+
+  let html = `
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-val">${pct}%</div>
+        <div class="stat-label">Overall adherence</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">${totalDone}</div>
+        <div class="stat-label">Tasks completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">${totalScheduled - totalDone}</div>
+        <div class="stat-label">Missed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">${dates.length}</div>
+        <div class="stat-label">Days tracked</div>
+      </div>
+    </div>
+    <div class="section-title">Per Activity — ${label}</div>
+    <div class="bar-chart">
+  `;
+
+  Object.values(actStats)
+    .filter(s => s.scheduled > 0)
+    .sort((a,b) => (b.done/b.scheduled) - (a.done/a.scheduled))
+    .forEach(s => {
+      const p = Math.round(s.done / s.scheduled * 100);
+      html += `
+        <div class="bar-row">
+          <div class="bar-label">${s.name}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div>
+          <div class="bar-pct">${p}%</div>
+        </div>
+      `;
+    });
+
+  html += `</div>
+    <button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:1.5rem" onclick="syncAllToCalendar()">
+      🔄 Sync next 7 days to Calendar
+    </button>
+  `;
+  el.innerHTML = html;
+}
+
+function renderNightSummary(el) {
+  const d = today();
+  const acts = todayActivities();
+  const nightActs = acts.filter(a => a.start >= '18:00');
+  const pending = nightActs.filter(a => (completions[d+'_'+a.id] || 'pending') === 'pending');
+  const done = nightActs.filter(a => completions[d+'_'+a.id] === 'done');
+
+  let html = `<div class="section-title">Tonight's Checklist</div><div class="activity-list">`;
+  nightActs.forEach(a => {
+    const status = completions[d+'_'+a.id] || 'pending';
+    html += `
+      <div class="activity-item ${status === 'done' ? 'done' : ''}" onclick="cycleStatus('${a.id}','${d}');renderSummary('night')">
+        <div class="check-circle">${status === 'done' ? '✓' : ''}</div>
+        <div class="activity-info">
+          <div class="activity-name">${a.name}</div>
+          <div class="activity-time">${formatTime(a.start)}</div>
+        </div>
+      </div>
+    `;
+  });
+  html += `</div>`;
+
+  if (pending.length > 0) {
+    html += `<div style="margin-top:1.25rem;padding:1rem;background:rgba(224,124,106,0.08);border:1px solid rgba(224,124,106,0.2);border-radius:12px;font-size:0.85rem;color:var(--text2)">
+      ⚠️ Still pending: ${pending.map(a => a.name).join(', ')}
+    </div>`;
+  } else if (done.length > 0) {
+    html += `<div style="margin-top:1.25rem;padding:1rem;background:rgba(126,184,164,0.08);border:1px solid rgba(126,184,164,0.2);border-radius:12px;font-size:0.85rem;color:var(--accent2)">
+      ✓ All evening activities complete! Great night.
+    </div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+//  NIGHT REMINDER BANNER
+// ═══════════════════════════════════════════════════
+function checkNightReminder() {
+  const h = new Date().getHours();
+  if (h >= 20 || h < 1) {
+    const d = today();
+    const nightActs = ['supplements','read','review'];
+    const pending = nightActs
+      .map(id => activities.find(a => a.id === id))
+      .filter(a => a && (completions[d+'_'+a.id] || 'pending') === 'pending');
+    if (pending.length > 0) {
+      document.getElementById('night-banner').style.display = 'block';
+      document.getElementById('night-banner-text').textContent =
+        `Pending: ${pending.map(a => a.name).join(', ')}`;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  MANAGE
+// ═══════════════════════════════════════════════════
+function renderManage() {
+  const el = document.getElementById('manage-list');
+  el.innerHTML = '';
+  activities.forEach(a => {
+    const div = document.createElement('div');
+    div.className = 'manage-item';
+    const freqLabel = a.freq === 'daily' ? 'Daily' :
+      a.freq === 'once' ? 'One-time' :
+      a.days.join(', ');
+    div.innerHTML = `
+      <div class="manage-item-info">
+        <div class="name">${a.name}</div>
+        <div class="meta">${formatTime(a.start)} • ${freqLabel} • ${a.cat}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="removeActivity('${a.id}')">Remove</button>
+    `;
+    el.appendChild(div);
+  });
+}
+
+function removeActivity(id) {
+  activities = activities.filter(a => a.id !== id);
+  localStorage.setItem('activities', JSON.stringify(activities));
+  renderManage();
+  renderToday();
+  toast('Activity removed');
+}
+
+// ═══════════════════════════════════════════════════
+//  MODALS & UTILS
+// ═══════════════════════════════════════════════════
+function showSetupGuide() {
+  document.getElementById('guide-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ═══════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════
+window.addEventListener('load', () => {
+  const savedClientId = localStorage.getItem('gClientId');
+  const savedApiKey   = localStorage.getItem('gApiKey');
+  const savedToken    = localStorage.getItem('gAccessToken');
+
+  if (savedClientId) document.getElementById('client-id-input').value = savedClientId;
+  if (savedApiKey)   document.getElementById('api-key-input').value = savedApiKey;
+
+  if (savedClientId && savedApiKey && savedToken) {
+    // Try auto-reconnect
+    const s = document.createElement('script');
+    s.src = 'https://apis.google.com/js/api.js';
+    s.onload = gapiLoaded;
+    document.head.appendChild(s);
+    const s2 = document.createElement('script');
+    s2.src = 'https://accounts.google.com/gsi/client';
+    s2.onload = gisLoaded;
+    document.head.appendChild(s2);
+    accessToken = savedToken;
+    setTimeout(showApp, 1200);
+  }
+});
+</script>
+</body>
+</html>
