@@ -1094,25 +1094,74 @@ async function createCalendarEvent(activity, dateStr, prefix = '') {
 async function syncAllToCalendar(days = 7) {
   if (!accessToken) { toast('Not connected to Google Calendar'); return; }
   setSyncStatus('syncing', '● syncing…');
-  toast('Syncing next 7 days…');
+
   const today_dt = new Date();
+  const queue = [];
+
   for (let i = 0; i < days; i++) {
     const d = new Date(today_dt);
     d.setDate(d.getDate() + i);
     const dateStr = d.toISOString().split('T')[0];
     const dow = dayAbbrev(dateStr);
-    const toSync = activities.filter(a => {
-      if (a.freq === 'daily') return true;
-      if (a.freq === 'weekly') return a.days.includes(dow);
-      return false;
+    activities.forEach(a => {
+      const include = a.freq === 'daily' ||
+        (a.freq === 'weekly' && a.days.includes(dow)) ||
+        (a.freq === 'once' && a.date === dateStr);
+      if (include) queue.push({ a, dateStr });
     });
-    for (const a of toSync) {
-      await createCalendarEvent(a, dateStr);
-      await new Promise(r => setTimeout(r, 100)); // rate limit
-    }
   }
+
+  let done = 0;
+  for (const { a, dateStr } of queue) {
+    let success = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await createCalendarEventSilent(a, dateStr);
+        success = true;
+        break;
+      } catch(e) {
+        await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+      }
+    }
+    done++;
+    setSyncStatus('syncing', `● ${done}/${queue.length}`);
+    await new Promise(r => setTimeout(r, 350)); // respect rate limit
+  }
+
   setSyncStatus('synced', '● synced');
-  toast('✓ All activities synced!');
+  toast(`✓ Synced ${done} events to Google Calendar!`);
+}
+
+async function createCalendarEventSilent(activity, dateStr) {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [sy, sm, sd] = dateStr.split('-');
+  const startDt = `${dateStr}T${activity.start}:00`;
+  const nextDay = new Date(dateStr);
+  nextDay.setDate(nextDay.getDate() + 1);
+  const nextDateStr = nextDay.toISOString().split('T')[0];
+  const endDt = activity.end <= activity.start
+    ? `${nextDateStr}T${activity.end}:00`
+    : `${dateStr}T${activity.end}:00`;
+
+  const event = {
+    summary: activity.name,
+    start: { dateTime: startDt, timeZone: tz },
+    end:   { dateTime: endDt,   timeZone: tz },
+    reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 10 }] }
+  };
+
+  const resp = await fetch(
+    'https://www.googleapis.com/calendar/v3/calendars/primary/events',
+    {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + accessToken,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(event)
+    }
+  );
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
 }
 
 // ═══════════════════════════════════════════════════
